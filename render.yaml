@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: kos-bot
+    runtime: docker
+    plan: standard
+    
+    # Build configuration
+    dockerfilePath: ./Dockerfile
+    
+    # Port configuration
+    port: 3000
+    
+    # Environment variables - set these in Render Dashboard
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: PYTHONDONTWRITEBYTECODE
+        value: "1"
+    
+    # Health check
+    healthCheckPath: /
+    
+    # Disk configuration for persistent data
+    disk:
+      name: bot-data
+      mountPath: /app/data
+      sizeGB: 10
+    
+    # Auto-deploy on GitHub push
+    autoDeploy: true
+    
+    # Build command (optional, can be left empty for Docker)
+    # buildCommand: "pip install -r requirements.txt"
+    
+    # Start command (uses CMD from Dockerfile)
+    # startCommand: python -u start.py
