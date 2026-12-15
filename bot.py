@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ═══════════════════════════════════════════════════════════════════════════
-#  SHINIGAMI KEY SELLER BOT v4.7 — Automatic PayTM Payments — Python (pyTelegramBotAPI)
+#  SHINIGAMI KEY SELLER BOT v4.8 — Automatic PayTM Payments — Python (pyTelegramBotAPI)
 #  Colored buttons: Blue (primary), Green (success), Red (danger) per Telegram Bot API
 # ═══════════════════════════════════════════════════════════════════════════
 
@@ -18,7 +18,7 @@ if not BOT_TOKEN:
 bot = telebot.TeleBot(BOT_TOKEN)
 
 # Version stamp — /version reports this, so you can confirm a deploy actually landed.
-BOT_VERSION = "4.7"
+BOT_VERSION = "4.8"
 BOT_BUILD   = "2026-12-16"
 
 # Global re-entrant write lock — permits safe multi-file payment transactions.
@@ -1056,7 +1056,7 @@ def _pay_purchase_line(i: int, r: dict, cur: str, with_date: bool) -> str:
 def _pay_funding_line(i: int, p: dict, cur: str, with_date: bool) -> str:
     pd   = str(p.get("date", ""))
     when = f"{pd[8:10]}-{pd[5:7]}-{pd[0:4]} | " if (with_date and len(pd) >= 10) else ""
-    return (f"{i}. {when}{cur}{float(p.get('amount', 0) or 0):.2f} | "
+    return (f"{i}. {when}{emoji('balance')} {cur}{float(p.get('amount', 0) or 0):.2f} | "
             f"{p.get('txn_id','') or '—'} | <code>{p.get('uid','')}</code>")
 
 
@@ -1107,7 +1107,7 @@ def send_pay_history(chat_id, country: str, start_iso: str, end_iso: str):
     net = rev_all - fund_all
     net_str = f"{cur}{net:.2f}" if net >= 0 else f"-{cur}{abs(net):.2f}"
     msg += (f"<b>Purchases:</b> {len(day_records)} | {cur}{rev_all:.2f}\n"
-            f"<b>Fundings:</b> {len(day_payments)} | {cur}{fund_all:.2f}\n"
+            f"{emoji('balance')} <b>Fundings:</b> {len(day_payments)} | {cur}{fund_all:.2f}\n"
             f"<b>Net (revenue − funded):</b> {net_str}\n")
 
     # ── day-wise summary (range only) ─────────────────────────────────────────
@@ -1138,16 +1138,7 @@ def send_pay_history(chat_id, country: str, start_iso: str, end_iso: str):
                     dl = d
                 msg += f"{dl} — " + " | ".join(bits) + "\n"
 
-    # ── fundings before purchases: this is the part that kept getting cut ─────
-    if day_payments:
-        shown = day_payments[:PAY_REPORT_MAX_ITEMS]
-        msg += f"\n<b>FUNDINGS ({len(day_payments)})</b>\n"
-        for i, p in enumerate(shown, 1):
-            msg += _pay_funding_line(i, p, cur, multi_day) + "\n"
-        if len(day_payments) > len(shown):
-            msg += f"<i>… showing first {len(shown)} of {len(day_payments)} — totals above cover all.</i>\n"
-        msg += f"<b>Total Funded: {cur}{fund_all:.2f}</b>\n"
-
+    # ── purchases first, fundings at the bottom (money emoji on the section) ──
     if day_records:
         shown = day_records[:PAY_REPORT_MAX_ITEMS]
         msg += f"\n<b>PURCHASES ({len(day_records)})</b>\n"
@@ -1156,6 +1147,15 @@ def send_pay_history(chat_id, country: str, start_iso: str, end_iso: str):
         if len(day_records) > len(shown):
             msg += f"<i>… showing first {len(shown)} of {len(day_records)} — totals above cover all.</i>\n"
         msg += f"<b>Total Revenue: {cur}{rev_all:.2f}</b>\n"
+
+    if day_payments:
+        shown = day_payments[:PAY_REPORT_MAX_ITEMS]
+        msg += f"\n{emoji('balance')} <b>FUNDINGS ({len(day_payments)})</b>\n"
+        for i, p in enumerate(shown, 1):
+            msg += _pay_funding_line(i, p, cur, multi_day) + "\n"
+        if len(day_payments) > len(shown):
+            msg += f"<i>… showing first {len(shown)} of {len(day_payments)} — totals above cover all.</i>\n"
+        msg += f"{emoji('balance')} <b>Total Funded: {cur}{fund_all:.2f}</b>\n"
 
     send_long_message(chat_id, msg)
 
