@@ -208,25 +208,25 @@ SHARED_HEAD = """
 BASE_CSS = """
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --g:#10b981;--gl:#34d399;--gd:#059669;
-  --b:#06b6d4;--bl:#22d3ee;--bd:#0891b2;
+  --g:#b239fa;--gl:#d472ff;--gd:#690dde;
+  --b:#d946ef;--bl:#f0a6ff;--bd:#a21caf;
   --r:#f43f5e;--rl:#fb7185;
   --am:#f59e0b;--pu:#a855f7;
-  --navy:#0a0e27;--c1:#0f172a;--c2:#1a1f3a;--c3:#252d4a;
-  --border:rgba(6,182,212,.16);--border-g:rgba(16,185,129,.24);
-  --text:#f1f5f9;--muted:#78716c;--dim:#334155;
+  --navy:#07050c;--c1:#0c0914;--c2:#120f1a;--c3:#1b1626;
+  --border:rgba(217,70,239,.16);--border-g:rgba(178,57,250,.24);
+  --text:#f5f0fb;--muted:#9a8fae;--dim:#3b3348;
 }
 body{font-family:'Nunito',sans-serif;background:var(--navy);color:var(--text);min-height:100vh}
 .rf{font-family:'Rajdhani',sans-serif}
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:var(--navy)}
-::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:3px}
+::-webkit-scrollbar-thumb{background:#2a1f3d;border-radius:3px}
 
 /* mesh bg */
 .bg-mesh{position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
-    radial-gradient(ellipse 70% 60% at 90% 0%,rgba(34,197,94,.06) 0%,transparent 60%),
-    radial-gradient(ellipse 60% 50% at 0% 100%,rgba(59,130,246,.08) 0%,transparent 60%),
+    radial-gradient(ellipse 70% 60% at 90% 0%,rgba(178,57,250,.06) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 50% at 0% 100%,rgba(217,70,239,.08) 0%,transparent 60%),
     radial-gradient(ellipse 40% 40% at 50% 50%,rgba(168,85,247,.03) 0%,transparent 60%)}
 
 /* layout */
@@ -241,7 +241,7 @@ main{flex:1;padding:28px;overflow-y:auto;position:relative;z-index:1;min-width:0
   #sidebar.open{display:flex}}
 .sb-logo{padding:18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;flex-shrink:0}
 .logo-ring{width:46px;height:46px;border-radius:50%;padding:2.5px;flex-shrink:0;
-  background:linear-gradient(135deg,var(--g),var(--b));box-shadow:0 0 20px rgba(34,197,94,.2)}
+  background:linear-gradient(135deg,var(--g),var(--b));box-shadow:0 0 20px rgba(178,57,250,.20)}
 .logo-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--c2);display:flex;align-items:center;justify-content:center}
 .logo-inner img{width:100%;height:100%;object-fit:cover}
 .brand-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.84rem;letter-spacing:.06em;
@@ -253,12 +253,12 @@ main{flex:1;padding:28px;overflow-y:auto;position:relative;z-index:1;min-width:0
 .nav-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
   color:var(--muted);font-weight:700;font-size:.85rem;text-decoration:none;
   transition:all .2s;border:1px solid transparent;margin-bottom:2px}
-.nav-link:hover{color:var(--text);background:rgba(59,130,246,.08);border-color:var(--border)}
-.nav-link.active{color:#fff;background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(59,130,246,.12));
-  border-color:rgba(34,197,94,.25)}
+.nav-link:hover{color:var(--text);background:rgba(217,70,239,.08);border-color:var(--border)}
+.nav-link.active{color:#fff;background:linear-gradient(135deg,rgba(178,57,250,.12),rgba(217,70,239,.12));
+  border-color:rgba(178,57,250,.25)}
 .nav-icon{width:30px;height:30px;display:flex;align-items:center;justify-content:center;
   border-radius:7px;font-size:.8rem;flex-shrink:0}
-.nav-link.active .nav-icon{background:rgba(34,197,94,.15);color:var(--gl)}
+.nav-link.active .nav-icon{background:rgba(178,57,250,.15);color:var(--gl)}
 .nav-dot{width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--b));margin-left:auto;box-shadow:0 0 6px var(--g)}
 .nav-badge{background:var(--r);color:#fff;font-size:.6rem;font-weight:800;padding:1px 7px;border-radius:10px;margin-left:auto}
 .sb-footer{padding:10px;border-top:1px solid var(--border);flex-shrink:0}
@@ -276,17 +276,17 @@ main{flex:1;padding:28px;overflow-y:auto;position:relative;z-index:1;min-width:0
 .card{background:linear-gradient(135deg,var(--c2),var(--c3));border:1px solid var(--border);border-radius:18px}
 .card-p{padding:24px}
 .card-h{transition:all .28s cubic-bezier(.4,0,.2,1)}
-.card-h:hover{border-color:var(--border-g);box-shadow:0 12px 40px rgba(16,185,129,.15);transform:translateY(-2px)}
+.card-h:hover{border-color:var(--border-g);box-shadow:0 12px 40px rgba(178,57,250,.15);transform:translateY(-2px)}
 
 /* stat cards */
 .stat{background:linear-gradient(135deg,var(--c2),var(--c3));border:1px solid var(--border);border-radius:16px;
   padding:24px;position:relative;overflow:hidden;transition:all .25s cubic-bezier(.4,0,.2,1);cursor:default}
-.stat::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 100% 0%,rgba(16,185,129,.1),transparent 70%);pointer-events:none}
+.stat::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 100% 0%,rgba(178,57,250,.10),transparent 70%);pointer-events:none}
 .stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
   background:linear-gradient(90deg,var(--g),var(--b),var(--gl));transform:scaleX(0);transition:transform .4s}
-.stat:hover{border-color:var(--border-g);box-shadow:0 16px 48px rgba(16,185,129,.12),0 8px 24px rgba(6,182,212,.08);transform:translateY(-4px)}
+.stat:hover{border-color:var(--border-g);box-shadow:0 16px 48px rgba(178,57,250,.12),0 8px 24px rgba(217,70,239,.08);transform:translateY(-4px)}
 .stat:hover::after{transform:scaleX(1)}
-.stat-ico{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(6,182,212,.1));box-shadow:inset 0 0 20px rgba(16,185,129,.08)}
+.stat-ico{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:linear-gradient(135deg,rgba(178,57,250,.15),rgba(217,70,239,.10));box-shadow:inset 0 0 20px rgba(178,57,250,.08)}
 .stat-val{font-size:2rem;font-weight:900;color:#fff;line-height:1;margin:12px 0 4px;letter-spacing:-.02em}
 .stat-lbl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 
@@ -297,11 +297,11 @@ main{flex:1;padding:28px;overflow-y:auto;position:relative;z-index:1;min-width:0
 .ptxt{background:linear-gradient(135deg,#fcd34d,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 
 /* form elements */
-.field{width:100%;background:#060d18;border:1.5px solid var(--border);color:var(--text);
+.field{width:100%;background:#0b0813;border:1.5px solid var(--border);color:var(--text);
   padding:10px 14px;border-radius:10px;font-size:.88rem;font-family:'Nunito',sans-serif;transition:all .22s}
-.field:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(34,197,94,.1);outline:none}
+.field:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(178,57,250,.10);outline:none}
 .field::placeholder{color:var(--dim)}
-select.field option{background:#0b1422}
+select.field option{background:#100c1a}
 textarea.field{resize:vertical}
 .lbl{display:block;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
 
@@ -309,18 +309,22 @@ textarea.field{resize:vertical}
 .btn{padding:10px 20px;border-radius:11px;font-weight:800;font-size:.85rem;cursor:pointer;
   transition:all .25s cubic-bezier(.4,0,.2,1);border:1.5px solid transparent;font-family:'Nunito',sans-serif;
   letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-.btn-g{background:linear-gradient(135deg,var(--g),var(--gl));color:#fff;border-color:rgba(16,185,129,.4);box-shadow:0 6px 20px rgba(16,185,129,.2)}
-.btn-g:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(16,185,129,.3);filter:brightness(1.1)}
-.btn-b{background:linear-gradient(135deg,var(--b),var(--bl));color:#fff;border-color:rgba(6,182,212,.4);box-shadow:0 6px 20px rgba(6,182,212,.2)}
-.btn-b:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(6,182,212,.3);filter:brightness(1.1)}
+.btn-g{background:linear-gradient(135deg,var(--g),var(--gl));color:#fff;border-color:rgba(178,57,250,.40);box-shadow:0 6px 20px rgba(178,57,250,.20)}
+.btn-g:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(178,57,250,.30);filter:brightness(1.1)}
+.btn-b{background:linear-gradient(135deg,var(--b),var(--bl));color:#fff;border-color:rgba(217,70,239,.40);box-shadow:0 6px 20px rgba(217,70,239,.20)}
+.btn-b:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(217,70,239,.30);filter:brightness(1.1)}
 .btn-r{background:linear-gradient(135deg,#be185d,#ec4899);color:#fff;border-color:rgba(244,63,94,.4)}
+/* Telegram button preview swatches — these must show Telegram's real colours, not the panel theme */
+.pv-b{background:linear-gradient(135deg,#2AABEE,#3B82F6);color:#fff;border-color:rgba(42,171,238,.45);box-shadow:0 6px 20px rgba(42,171,238,.22)}
+.pv-g{background:linear-gradient(135deg,#4CAF50,#22C55E);color:#fff;border-color:rgba(76,175,80,.45);box-shadow:0 6px 20px rgba(76,175,80,.22)}
+.pv-r{background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;border-color:rgba(239,68,68,.45);box-shadow:0 6px 20px rgba(239,68,68,.22)}
 .btn-r:hover{background:linear-gradient(135deg,#be123c,#f43f5e);transform:translateY(-3px);box-shadow:0 12px 32px rgba(244,63,94,.25)}
 .btn-am{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border-color:rgba(245,158,11,.4)}
 .btn-am:hover{transform:translateY(-3px);filter:brightness(1.12);box-shadow:0 12px 32px rgba(245,158,11,.25)}
 .btn-pu{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border-color:rgba(168,85,247,.4)}
 .btn-pu:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(168,85,247,.3)}
-.btn-ghost{background:rgba(30,41,59,.5);color:#cbd5e1;border-color:var(--border)}
-.btn-ghost:hover{background:rgba(30,41,59,.8);color:var(--text);box-shadow:0 4px 16px rgba(6,182,212,.1)}
+.btn-ghost{background:rgba(27,22,38,.5);color:#d8d0e6;border-color:var(--border)}
+.btn-ghost:hover{background:rgba(27,22,38,.8);color:var(--text);box-shadow:0 4px 16px rgba(217,70,239,.10)}
 .btn-sm{padding:6px 14px;font-size:.76rem;border-radius:9px}
 .btn-w{width:100%;justify-content:center}
 
@@ -328,47 +332,47 @@ textarea.field{resize:vertical}
 .tbl{width:100%;border-collapse:collapse;font-size:.85rem}
 .tbl thead tr{border-bottom:2px solid var(--border-g)}
 .tbl th{padding:14px 16px;text-align:left;font-size:.7rem;font-weight:800;text-transform:uppercase;
-  letter-spacing:.12em;color:#cbd5e1;background:linear-gradient(135deg,rgba(15,23,42,.4),rgba(30,41,59,.3))}
+  letter-spacing:.12em;color:#d8d0e6;background:linear-gradient(135deg,rgba(12,9,20,.4),rgba(27,22,38,.3))}
 .tbl th:first-child{border-radius:10px 0 0 0}
 .tbl th:last-child{border-radius:0 10px 0 0}
-.tbl tbody tr{border-bottom:1px solid rgba(6,182,212,.08);transition:all .2s}
-.tbl tbody tr:hover{background:rgba(6,182,212,.06);border-bottom-color:rgba(6,182,212,.16)}
+.tbl tbody tr{border-bottom:1px solid rgba(217,70,239,.08);transition:all .2s}
+.tbl tbody tr:hover{background:rgba(217,70,239,.06);border-bottom-color:rgba(217,70,239,.16)}
 .tbl tbody tr:hover td{color:var(--text)}
-.tbl td{padding:12px 16px;color:#a0aec0;vertical-align:middle}
+.tbl td{padding:12px 16px;color:#b6acc6;vertical-align:middle}
 .td-m{color:var(--text);font-weight:700}
 .td-s{color:var(--dim);font-size:.75rem}
-.tbl code{background:rgba(15,23,42,.8);color:var(--gl);font-size:.73rem;padding:4px 10px;border-radius:7px;
-  border:1px solid rgba(16,185,129,.18);font-family:'Courier New',monospace}
+.tbl code{background:rgba(12,9,20,.8);color:var(--gl);font-size:.73rem;padding:4px 10px;border-radius:7px;
+  border:1px solid rgba(178,57,250,.18);font-family:'Courier New',monospace}
 
 /* badges & tags */
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:800;border:1px solid}
 .b-bronze{background:rgba(120,53,15,.22);color:#fbbf24;border-color:rgba(251,191,36,.3)}
-.b-silver{background:rgba(30,41,59,.4);color:#94a3b8;border-color:rgba(148,163,184,.3)}
+.b-silver{background:rgba(27,22,38,.4);color:#a79db8;border-color:rgba(167,157,184,.30)}
 .b-gold{background:rgba(120,53,15,.18);color:#fcd34d;border-color:rgba(252,211,77,.3)}
-.b-diamond{background:rgba(30,27,75,.35);color:#a78bfa;border-color:rgba(167,139,250,.3)}
+.b-diamond{background:rgba(46,22,78,.35);color:#a78bfa;border-color:rgba(167,139,250,.3)}
 .b-vip{background:rgba(88,28,135,.35);color:#f0abfc;border-color:rgba(192,132,252,.32)}
 .tag{display:inline-block;font-size:.67rem;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.04em}
-.tg-g{background:rgba(34,197,94,.1);color:var(--g);border:1px solid rgba(34,197,94,.2)}
-.tg-b{background:rgba(59,130,246,.1);color:var(--bl);border:1px solid rgba(59,130,246,.2)}
+.tg-g{background:rgba(178,57,250,.10);color:var(--g);border:1px solid rgba(178,57,250,.20)}
+.tg-b{background:rgba(217,70,239,.10);color:var(--bl);border:1px solid rgba(217,70,239,.20)}
 .tg-r{background:rgba(239,68,68,.1);color:var(--rl);border:1px solid rgba(239,68,68,.2)}
 .tg-p{background:rgba(168,85,247,.1);color:#c084fc;border:1px solid rgba(168,85,247,.2)}
 .tg-y{background:rgba(234,179,8,.1);color:#fbbf24;border:1px solid rgba(234,179,8,.2)}
-.tg-aq{background:rgba(34,197,94,.12);color:var(--gl);border:1px solid rgba(34,197,94,.25)}
-.tg-nm{background:rgba(59,130,246,.12);color:var(--bl);border:1px solid rgba(59,130,246,.25)}
+.tg-aq{background:rgba(178,57,250,.12);color:var(--gl);border:1px solid rgba(178,57,250,.25)}
+.tg-nm{background:rgba(217,70,239,.12);color:var(--bl);border:1px solid rgba(217,70,239,.25)}
 
 /* flash messages */
 .flash{padding:13px 18px;border-radius:12px;display:flex;align-items:center;gap:10px;
   font-weight:700;font-size:.88rem;margin-bottom:20px;animation:fadeUp .25s ease}
-.fl-ok{background:rgba(20,83,45,.3);border:1px solid rgba(34,197,94,.3);color:#4ade80}
+.fl-ok{background:rgba(58,14,96,.35);border:1px solid rgba(178,57,250,.30);color:#d472ff}
 .fl-err{background:rgba(127,29,29,.3);border:1px solid rgba(248,113,113,.3);color:#f87171}
 
 /* misc */
 .val-g{color:var(--gl);font-weight:800}
 .val-r{color:var(--rl);font-weight:800}
-.chip{background:rgba(10,22,40,.9);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
+.chip{background:rgba(12,8,20,.9);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
 .chip-lbl{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
 .chip-val{font-size:1.4rem;font-weight:900;color:var(--gl)}
-.sc-g{background:rgba(34,197,94,.1);color:var(--g);border:1px solid rgba(34,197,94,.2);
+.sc-g{background:rgba(178,57,250,.10);color:var(--g);border:1px solid rgba(178,57,250,.20);
   font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:7px}
 .sc-r{background:rgba(239,68,68,.08);color:var(--rl);border:1px solid rgba(239,68,68,.2);
   font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:7px}
@@ -377,20 +381,20 @@ hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
 .rank-num{display:inline-flex;align-items:center;justify-content:center;
   width:28px;height:28px;border-radius:50%;font-weight:900;font-size:.78rem;flex-shrink:0}
 .rank-1{background:rgba(252,211,77,.15);color:#fcd34d;border:1px solid rgba(252,211,77,.32)}
-.rank-2{background:rgba(148,163,184,.1);color:#94a3b8;border:1px solid rgba(148,163,184,.25)}
+.rank-2{background:rgba(167,157,184,.10);color:#a79db8;border:1px solid rgba(167,157,184,.25)}
 .rank-3{background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.25)}
-.rank-n{background:rgba(30,58,95,.4);color:var(--muted);border:1px solid var(--border)}
+.rank-n{background:rgba(38,26,55,.4);color:var(--muted);border:1px solid var(--border)}
 .toggle{position:relative;width:48px;height:26px;flex-shrink:0;display:inline-block}
 .toggle input{opacity:0;width:0;height:0;position:absolute}
-.slider{position:absolute;inset:0;background:rgba(30,58,95,.6);border-radius:26px;cursor:pointer;transition:.3s;border:1px solid var(--border)}
-.slider:before{content:'';position:absolute;width:20px;height:20px;left:2px;bottom:2px;background:#64748b;border-radius:50%;transition:.3s}
-input:checked+.slider{background:rgba(34,197,94,.22);border-color:rgba(34,197,94,.45)}
+.slider{position:absolute;inset:0;background:rgba(38,26,55,.6);border-radius:26px;cursor:pointer;transition:.3s;border:1px solid var(--border)}
+.slider:before{content:'';position:absolute;width:20px;height:20px;left:2px;bottom:2px;background:#6f6482;border-radius:50%;transition:.3s}
+input:checked+.slider{background:rgba(178,57,250,.22);border-color:rgba(178,57,250,.45)}
 input:checked+.slider:before{transform:translateX(22px);background:var(--g)}
-.section-tab{display:inline-flex;gap:4px;background:rgba(10,22,40,.8);border:1px solid var(--border);border-radius:12px;padding:4px}
+.section-tab{display:inline-flex;gap:4px;background:rgba(12,8,20,.8);border:1px solid var(--border);border-radius:12px;padding:4px}
 .tab-btn{padding:7px 18px;border-radius:9px;font-weight:700;font-size:.82rem;cursor:pointer;border:none;
   background:transparent;color:var(--muted);transition:all .2s;font-family:'Nunito',sans-serif}
-.tab-btn.active{background:linear-gradient(135deg,rgba(34,197,94,.15),rgba(59,130,246,.15));
-  color:#fff;border:1px solid rgba(34,197,94,.2)}
+.tab-btn.active{background:linear-gradient(135deg,rgba(178,57,250,.15),rgba(217,70,239,.15));
+  color:#fff;border:1px solid rgba(178,57,250,.20)}
 .mode-section{display:none}.mode-section.active{display:block}
 
 /* grids */
@@ -501,29 +505,29 @@ document.querySelectorAll('form').forEach(f=>{{
 # ═══════════════════════════════════════════════════════════════════
 
 LOGIN_CSS = """body{display:flex;align-items:center;justify-content:center;overflow:hidden}
-.login-card{position:relative;z-index:1;background:linear-gradient(145deg,#0d1e35,#091524);
-  border:1px solid rgba(59,130,246,.22);border-radius:22px;padding:44px 38px;
+.login-card{position:relative;z-index:1;background:linear-gradient(145deg,#150f22,#0e0b16);
+  border:1px solid rgba(217,70,239,.22);border-radius:22px;padding:44px 38px;
   width:100%;max-width:390px;margin:16px;box-shadow:0 30px 90px rgba(0,0,0,.55);text-align:center}
 .logo-ring-lg{width:86px;height:86px;border-radius:50%;padding:3px;flex-shrink:0;
-  background:linear-gradient(135deg,#22c55e,#3b82f6);
-  box-shadow:0 0 35px rgba(34,197,94,.22);animation:float 3.5s ease-in-out infinite;margin:0 auto 22px}
+  background:linear-gradient(135deg,#b239fa,#d946ef);
+  box-shadow:0 0 35px rgba(178,57,250,.22);animation:float 3.5s ease-in-out infinite;margin:0 auto 22px}
 .err-box{background:rgba(127,29,29,.35);border:1px solid rgba(248,113,113,.3);
   color:#fca5a5;padding:11px 14px;border-radius:10px;font-size:.84rem;margin-bottom:18px}
 .brand-t{font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:700;letter-spacing:.1em;
-  background:linear-gradient(135deg,#4ade80,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.brand-s{font-size:.66rem;letter-spacing:.25em;color:#3b82f6;opacity:.6;font-weight:800;
+  background:linear-gradient(135deg,#d472ff,#f0a6ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-s{font-size:.66rem;letter-spacing:.25em;color:#d946ef;opacity:.6;font-weight:800;
   text-transform:uppercase;margin-top:2px;margin-bottom:30px}
-.pin-field{width:100%;background:#060d18;border:1.5px solid rgba(59,130,246,.2);
-  border-radius:12px;padding:14px 16px;color:#e2e8f0;font-size:1.1rem;
+.pin-field{width:100%;background:#0b0813;border:1.5px solid rgba(217,70,239,.20);
+  border-radius:12px;padding:14px 16px;color:#ece5f6;font-size:1.1rem;
   text-align:center;letter-spacing:.35em;transition:all .25s;margin-bottom:16px;font-family:'Nunito',sans-serif}
-.pin-field:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.12);outline:none}
-.pin-field::placeholder{color:#1e3a5f;letter-spacing:.15em;font-size:.88rem}
-.sub-btn{width:100%;padding:14px;background:linear-gradient(135deg,#15803d,#1d4ed8);
+.pin-field:focus{border-color:#b239fa;box-shadow:0 0 0 3px rgba(178,57,250,.12);outline:none}
+.pin-field::placeholder{color:#2a1f3d;letter-spacing:.15em;font-size:.88rem}
+.sub-btn{width:100%;padding:14px;background:linear-gradient(135deg,#5b0fbf,#a21caf);
   border:none;border-radius:12px;color:#fff;font-size:.92rem;font-weight:800;
   font-family:'Nunito',sans-serif;letter-spacing:.06em;cursor:pointer;transition:all .25s;
-  box-shadow:0 6px 24px rgba(34,197,94,.18)}
-.sub-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(34,197,94,.28);filter:brightness(1.08)}
-.fn{margin-top:24px;font-size:.67rem;letter-spacing:.1em;color:rgba(30,58,95,.7);text-transform:uppercase}
+  box-shadow:0 6px 24px rgba(178,57,250,.18)}
+.sub-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(178,57,250,.28);filter:brightness(1.08)}
+.fn{margin-top:24px;font-size:.67rem;letter-spacing:.1em;color:rgba(38,26,55,.7);text-transform:uppercase}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}"""
 
 LOGIN_HTML = """<!DOCTYPE html>
@@ -654,10 +658,10 @@ def page_home() -> str:
   <p style="color:var(--muted);font-size:.8rem">Welcome back — here's your live summary.</p>
 </div>
 <div class="g4 mb-5">
-  <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(34,197,94,.1);color:var(--g)"><i class="fas fa-wallet"></i></div><span class="tag tg-g">Revenue</span></div><div class="stat-val">₹{rev:,.0f}</div><div class="stat-lbl">Total Earnings</div></div>
-  <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(59,130,246,.1);color:var(--bl)"><i class="fas fa-users"></i></div><span class="tag tg-b">Users</span></div><div class="stat-val">{len(users)}</div><div class="stat-lbl">Registered</div></div>
-  <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(34,197,94,.1);color:var(--gl)"><i class="fas fa-shopping-bag"></i></div><span class="tag tg-g">Sales</span></div><div class="stat-val">{purch}</div><div class="stat-lbl">Total Purchases</div></div>
-  <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(59,130,246,.1);color:var(--bl)"><i class="fas fa-key"></i></div><span class="tag tg-b">Stock</span></div><div class="stat-val">{stock}</div><div class="stat-lbl">Available Keys</div></div>
+  <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(178,57,250,.10);color:var(--g)"><i class="fas fa-wallet"></i></div><span class="tag tg-g">Revenue</span></div><div class="stat-val">₹{rev:,.0f}</div><div class="stat-lbl">Total Earnings</div></div>
+  <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(217,70,239,.10);color:var(--bl)"><i class="fas fa-users"></i></div><span class="tag tg-b">Users</span></div><div class="stat-val">{len(users)}</div><div class="stat-lbl">Registered</div></div>
+  <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(178,57,250,.10);color:var(--gl)"><i class="fas fa-shopping-bag"></i></div><span class="tag tg-g">Sales</span></div><div class="stat-val">{purch}</div><div class="stat-lbl">Total Purchases</div></div>
+  <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(217,70,239,.10);color:var(--bl)"><i class="fas fa-key"></i></div><span class="tag tg-b">Stock</span></div><div class="stat-val">{stock}</div><div class="stat-lbl">Available Keys</div></div>
 </div>
 <div class="g3 mb-5">
   <div class="stat"><div class="flex justify-between items-center"><div class="stat-ico" style="background:rgba(168,85,247,.1);color:#c084fc"><i class="fas fa-crown"></i></div><span class="tag tg-p">VIP</span></div><div class="stat-val">{len(vips)}</div><div class="stat-lbl">VIP Resellers</div></div>
@@ -1055,11 +1059,26 @@ def page_purchases() -> str:
 </div>"""
 
 
+def _panel_date(v: str) -> str:
+    """Accept YYYY-MM-DD (date input) and return it, or '' when invalid/empty."""
+    v = (v or "").strip()
+    if not v:
+        return ""
+    try:
+        return datetime.strptime(v, "%Y-%m-%d").strftime("%Y-%m-%d")
+    except ValueError:
+        return ""
+
+
 def page_transactions() -> str:
     pay = j_read(PAYMENT_HISTORY_FILE); pur = j_read(PURCHASE_HISTORY_FILE)
     if not isinstance(pay, list): pay = []
     if not isinstance(pur, list): pur = []
     cp  = j_read(CP_FILE); users = cp.get("users",{})
+    date_from = _panel_date(request.args.get("from",""))
+    date_to   = _panel_date(request.args.get("to",""))
+    if date_from and date_to and date_to < date_from:
+        date_from, date_to = date_to, date_from
     log = []
     for p in pay:
         log.append({"type":"payment","uid":p.get("uid",""),"name":users.get(p.get("uid",""),{}).get("name","Unknown"),
@@ -1069,8 +1088,22 @@ def page_transactions() -> str:
                     "amount":-float(p.get("price",0)),"info":f"{p.get('game','')} {p.get('days','')}d",
                     "date":f"{p.get('purchase_date','')} {p.get('purchase_time','')}"})
     log.sort(key=lambda x: x["date"], reverse=True)
+
+    # Date-range filter — blank dates mean "everything", so the page behaves as before
+    if date_from or date_to:
+        shown_log = [t for t in log
+                     if (not date_from or str(t["date"])[:10] >= date_from)
+                     and (not date_to   or str(t["date"])[:10] <= date_to)]
+    else:
+        shown_log = log
+
+    pay_total = sum(t["amount"] for t in shown_log if t["type"] == "payment")
+    pur_total = sum(-t["amount"] for t in shown_log if t["type"] == "purchase")
+    pay_count = sum(1 for t in shown_log if t["type"] == "payment")
+    pur_count = sum(1 for t in shown_log if t["type"] == "purchase")
+
     rows = ""
-    for t in log[:200]:
+    for t in shown_log[:200]:
         is_p = t["type"]=="payment"
         ttype = '<span class="tag tg-g">💰 Payment</span>' if is_p else '<span class="tag tg-b">🛒 Purchase</span>'
         amt   = f'<span class="val-g">+₹{t["amount"]:,.2f}</span>' if is_p else f'<span class="val-r">−₹{abs(t["amount"]):,.2f}</span>'
@@ -1080,10 +1113,48 @@ def page_transactions() -> str:
           <td>{amt}</td>
           <td style="font-size:.78rem;color:var(--muted)">{t['info']}</td>
           <td style="font-size:.76rem">{t['date'][:16]}</td></tr>"""
-    if not rows: rows = '<tr><td colspan="5" class="text-center" style="color:var(--dim);padding:32px">No transactions yet.</td></tr>'
+    if not rows:
+        rows = ('<tr><td colspan="5" class="text-center" style="color:var(--dim);padding:32px">'
+                + ('No transactions in this date range.' if (date_from or date_to) else 'No transactions yet.')
+                + '</td></tr>')
+
+    if date_from or date_to:
+        range_lbl = f"{date_from or 'start'} → {date_to or 'today'}"
+    else:
+        range_lbl = "All time"
+    clear_btn = ('<a href="/admin/transactions" class="btn btn-ghost"><i class="fas fa-times"></i> Clear</a>'
+                 if (date_from or date_to) else "")
+    capped = ("" if len(shown_log) <= 200
+              else f'<p style="color:var(--muted);font-size:.72rem;margin-top:10px">Showing the newest 200 of {len(shown_log)} transactions — totals cover the whole range.</p>')
+
     return f"""
 <div class="mb-5">
   <h1 class="rf" style="font-size:1.7rem;font-weight:700;color:#fff;margin-bottom:3px">Transaction <span class="gtxt">History</span></h1>
+  <p style="color:var(--muted);font-size:.8rem">Pick a date range to total every payment and purchase in that period. Showing: <b style="color:var(--gl)">{range_lbl}</b></p>
+</div>
+<div class="card card-p mb-5">
+  <form method="GET" action="/admin/transactions">
+    <div class="g3">
+      <div>
+        <label class="lbl">From</label>
+        <input type="date" name="from" value="{date_from}" class="field">
+      </div>
+      <div>
+        <label class="lbl">To</label>
+        <input type="date" name="to" value="{date_to}" class="field">
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+        <button type="submit" class="btn btn-g"><i class="fas fa-filter"></i> Apply</button>
+        {clear_btn}
+      </div>
+    </div>
+  </form>
+</div>
+<div class="g4 mb-5">
+  <div class="chip"><div class="chip-lbl">Payments In</div><div class="chip-val">₹{pay_total:,.2f}</div></div>
+  <div class="chip"><div class="chip-lbl">Purchases Out</div><div class="chip-val" style="color:var(--rl)">₹{pur_total:,.2f}</div></div>
+  <div class="chip"><div class="chip-lbl">Net</div><div class="chip-val" style="color:var(--bl)">₹{pay_total - pur_total:,.2f}</div></div>
+  <div class="chip"><div class="chip-lbl">Entries</div><div class="chip-val">{pay_count} pay / {pur_count} buy</div></div>
 </div>
 <div class="card card-p">
   <div class="ovx max-h700">
@@ -1092,6 +1163,7 @@ def page_transactions() -> str:
       <tbody>{rows}</tbody>
     </table>
   </div>
+  {capped}
 </div>"""
 
 
@@ -1358,7 +1430,7 @@ def page_button_colors() -> str:
     rows = ""
     for key, label in buttons:
         cur = bc.get(key, "primary")
-        cur_cls = {"primary": "btn-b", "success": "btn-g", "danger": "btn-r", "defeat": "btn-dft"}.get(cur, "btn-b")
+        cur_cls = {"primary": "pv-b", "success": "pv-g", "danger": "pv-r", "defeat": "btn-dft"}.get(cur, "pv-b")
         preview = f'<span class="btn {cur_cls} btn-sm" style="cursor:default;pointer-events:none">{label}</span>'
         rows += f'<tr><td class="td-m">{label}</td><td>{preview}</td><td>{color_dropdown(key)}</td><td>{emoji_input(key)}</td><td style="text-align:center">{emoji_toggle(key)}</td></tr>'
 
@@ -1385,7 +1457,7 @@ def page_button_colors() -> str:
   /* Defeat (transparent/white) button preview class — overrides .btn-b blue */
   .btn-dft {{
     background: transparent !important;
-    color: #e2e8f0 !important;
+    color: #ece5f6 !important;
     border-color: rgba(255,255,255,.15) !important;
     box-shadow: none !important;
   }}
@@ -1396,7 +1468,7 @@ def page_button_colors() -> str:
           background: #444; border-radius: 22px; transition: .3s; }}
   .tgsl:before {{ content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px;
           background: #fff; border-radius: 50%; transition: .3s; }}
-  .tgsw input:checked + .tgsl {{ background: #22c55e; }}
+  .tgsw input:checked + .tgsl {{ background: #b239fa; }}
   .tgsw input:checked + .tgsl:before {{ transform: translateX(20px); }}
 </style>"""
 
@@ -1491,7 +1563,7 @@ def page_normal_emojis() -> str:
           background: #444; border-radius: 22px; transition: .3s; }}
   .tgsl:before {{ content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px;
           background: #fff; border-radius: 50%; transition: .3s; }}
-  .tgsw input:checked + .tgsl {{ background: #22c55e; }}
+  .tgsw input:checked + .tgsl {{ background: #b239fa; }}
   .tgsw input:checked + .tgsl:before {{ transform: translateX(20px); }}
 </style>"""
 
@@ -1574,7 +1646,7 @@ def page_jsonview() -> str:
   </div>
   <div id="jsonStatus" style="display:none;margin-bottom:10px"></div>
   <textarea id="jsonEditor" class="field" rows="22"
-    style="font-family:'Courier New',monospace;font-size:.78rem;color:#7dd3fc;background:#060d18;line-height:1.55"
+    style="font-family:'Courier New',monospace;font-size:.78rem;color:#f5c2ff;background:#0b0813;line-height:1.55"
     placeholder="Select a file to load…"></textarea>
 </div>
 <script>

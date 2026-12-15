@@ -27,7 +27,7 @@ PANEL_PIN         = _env("PANEL_PIN", ADMIN_PIN)                    # phpweb.php
 # ── Bot & Admin Panel Branding ─────────────────────────────────────
 BOT_NAME           = _env("BOT_NAME", "ev loader")        # Bot display name (bot messages + admin panel)
 ADMIN_PANEL_NAME   = _env("ADMIN_PANEL_NAME", "Admin Panel")  # Admin panel subtitle / tagline
-ADMIN_PANEL_LOGO_URL = _env("PANEL_LOGO_URL", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iIzJGM0E4RiIvPjx0ZXh0IHg9IjQ4IiB5PSI2MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjQyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RVY8L3RleHQ+PC9zdmc+")  # Admin panel logo (built-in EV badge)
+ADMIN_PANEL_LOGO_URL = _env("PANEL_LOGO_URL", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiMjM5ZmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2OTBkZGUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjQ4IiB5PSI2MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjQyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RVY8L3RleHQ+PC9zdmc+")  # Admin panel logo (built-in EV badge)
 
 # ── Intro / Welcome ────────────────────────────────────────────────
 # Intro video and welcome message are now set dynamically via admin

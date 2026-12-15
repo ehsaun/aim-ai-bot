@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ═══════════════════════════════════════════════════════════════════════════
-#  SHINIGAMI KEY SELLER BOT v4.4 — Automatic PayTM Payments — Python (pyTelegramBotAPI)
+#  SHINIGAMI KEY SELLER BOT v4.6 — Automatic PayTM Payments — Python (pyTelegramBotAPI)
 #  Colored buttons: Blue (primary), Green (success), Red (danger) per Telegram Bot API
 # ═══════════════════════════════════════════════════════════════════════════
 
@@ -16,6 +16,10 @@ if not BOT_TOKEN:
     raise SystemExit("[FATAL] BOT_TOKEN is not set. Add it in Render -> Environment -> BOT_TOKEN.")
 
 bot = telebot.TeleBot(BOT_TOKEN)
+
+# Version stamp — /version reports this, so you can confirm a deploy actually landed.
+BOT_VERSION = "4.6"
+BOT_BUILD   = "2026-12-16"
 
 # Global re-entrant write lock — permits safe multi-file payment transactions.
 _write_lock = threading.RLock()
@@ -1015,6 +1019,141 @@ def get_user_purchase_history(uid: str, limit: int = 10) -> list:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
+#  /pay_ind & /pay_bd REPORTS  (single day, or a date range)
+# ═══════════════════════════════════════════════════════════════════════════
+
+def parse_pay_range(m):
+    """Turn a /pay_ind or /pay_bd match into (start_iso, end_iso).
+
+    Accepts one date (dd-mm-yyyy) or two dates (dd-mm-yyyy dd-mm-yyyy).
+    Returns None when a date does not exist (e.g. 31-02-2026).
+    """
+    try:
+        d1 = datetime.strptime(f"{m.group(3)}-{m.group(2)}-{m.group(1)}", "%Y-%m-%d")
+        if m.group(4):
+            d2 = datetime.strptime(f"{m.group(6)}-{m.group(5)}-{m.group(4)}", "%Y-%m-%d")
+        else:
+            d2 = d1
+    except (ValueError, TypeError):
+        return None
+    if d2 < d1:
+        d1, d2 = d2, d1
+    return d1.strftime("%Y-%m-%d"), d2.strftime("%Y-%m-%d")
+
+
+def send_pay_history(chat_id, country: str, start_iso: str, end_iso: str):
+    """Send purchases + fundings for country ('IN' or 'BD') between two ISO dates (inclusive)."""
+    is_bd     = country == "BD"
+    flag      = "🇧🇩" if is_bd else "🇮🇳"
+    label     = "Bangladesh" if is_bd else "India"
+    cur       = "৳" if is_bd else "₹"
+    start_lbl = datetime.strptime(start_iso, "%Y-%m-%d").strftime("%d-%m-%Y")
+    end_lbl   = datetime.strptime(end_iso, "%Y-%m-%d").strftime("%d-%m-%Y")
+    multi_day = start_iso != end_iso
+    title_span = f"{start_lbl} → {end_lbl}" if multi_day else f"on {start_lbl}"
+    plain_span = f"{start_lbl} → {end_lbl}" if multi_day else start_lbl
+
+    ph = j_read(PURCHASE_HISTORY_FILE)
+    if not isinstance(ph, list):
+        ph = []
+    day_records = [r for r in ph if start_iso <= str(r.get("purchase_date", "")) <= end_iso]
+
+    pay_hist = j_read(PAYMENT_HISTORY_FILE)
+    if not isinstance(pay_hist, list):
+        pay_hist = []
+    day_payments = []
+    for p in pay_hist:
+        p_date = str(p.get("date", ""))[:10]
+        if not (start_iso <= p_date <= end_iso):
+            continue
+        if is_bd:
+            if p.get("country") == "BD":
+                day_payments.append(p)
+        elif p.get("country", "IN") != "BD":
+            day_payments.append(p)
+
+    if not day_records and not day_payments:
+        bot.send_message(chat_id,
+            f"{emoji('cross')} <b>No purchases found</b> for {plain_span} ({label}).",
+            parse_mode="HTML")
+        return
+
+    msg = f"{flag} <b>{label} — Purchases {title_span}</b>\n━━━━━━━━━━━━━━━━━━━\n\n"
+
+    # Day-wise summary — only useful (and only shown) for a multi-day range
+    if multi_day:
+        per_day = {}
+        for r in day_records:
+            d = str(r.get("purchase_date", ""))
+            row = per_day.setdefault(d, {"count": 0, "rev": 0.0, "fund": 0.0, "fund_n": 0})
+            row["count"] += 1
+            row["rev"]   += float(r.get("price", 0) or 0)
+        for p in day_payments:
+            d = str(p.get("date", ""))[:10]
+            row = per_day.setdefault(d, {"count": 0, "rev": 0.0, "fund": 0.0, "fund_n": 0})
+            row["fund"]   += float(p.get("amount", 0) or 0)
+            row["fund_n"] += 1
+        if per_day:
+            msg += "<b>DAY-WISE</b>\n"
+            for d in sorted(per_day):
+                row = per_day[d]
+                msg += f"{datetime.strptime(d, '%Y-%m-%d').strftime('%d-%m-%Y')} — {row['count']} purchase(s) | {cur}{row['rev']:.2f}"
+                if row["fund_n"]:
+                    msg += f" | funded {cur}{row['fund']:.2f}"
+                msg += "\n"
+            msg += "\n"
+
+    if day_records:
+        msg += f"<b>PURCHASES ({len(day_records)})</b>\n\n"
+        total_rev = 0
+        for i, r in enumerate(day_records, 1):
+            uname = r.get("username", "")
+            un_str = f" @{uname}" if uname else ""
+            price = float(r.get("price", 0))
+            total_rev += price
+            when = ""
+            if multi_day:
+                pd = str(r.get("purchase_date", ""))
+                when = f"{pd[8:10]}-{pd[5:7]}-{pd[0:4]} | " if len(pd) >= 10 else ""
+            msg += (f"{i}. {r.get('name','User')}{un_str}\n"
+                    f"   {when}{r.get('game','')} | {r.get('days','')} Day | {cur}{price:.2f}\n"
+                    f"   UID: <code>{r.get('uid','')}</code>\n\n")
+        msg += f"<b>Total Revenue: {cur}{total_rev:.2f}</b>\n"
+
+    if day_payments:
+        msg += f"\n<b>FUNDINGS ({len(day_payments)})</b>\n\n"
+        total_fund = 0
+        for i, p in enumerate(day_payments, 1):
+            amt = float(p.get("amount", 0))
+            total_fund += amt
+            msg += (f"{i}. {cur}{amt:.2f} | txn: {p.get('txn_id','')}\n"
+                    f"   UID: <code>{p.get('uid','')}</code>\n")
+        msg += f"\n<b>Total Funded: {cur}{total_fund:.2f}</b>\n"
+
+    if multi_day:
+        rev_all  = sum(float(r.get("price", 0) or 0) for r in day_records)
+        fund_all = sum(float(p.get("amount", 0) or 0) for p in day_payments)
+        msg += (f"\n━━━━━━━━━━━━━━━━━━━\n"
+                f"<b>RANGE TOTAL</b>\n"
+                f"Purchases: {len(day_records)} | Revenue: {cur}{rev_all:.2f}\n"
+                f"Fundings: {len(day_payments)} | Funded: {cur}{fund_all:.2f}\n")
+
+    send_long_message(chat_id, msg)
+
+
+def send_long_message(chat_id, msg: str, limit: int = 3500):
+    """Send an HTML message, splitting on blank lines when it exceeds Telegram's 4096 limit."""
+    while len(msg) > limit:
+        cut = msg.rfind("\n\n", 0, limit)
+        if cut <= 0:
+            cut = limit
+        bot.send_message(chat_id, msg[:cut], parse_mode="HTML")
+        msg = msg[cut:].lstrip("\n")
+    if msg:
+        bot.send_message(chat_id, msg, parse_mode="HTML")
+
+
+# ═══════════════════════════════════════════════════════════════════════════
 #  USER REGISTRATION / SYNC
 # ═══════════════════════════════════════════════════════════════════════════
 
@@ -1956,94 +2095,41 @@ def handle_message(message: types.Message):
                     parse_mode="HTML")
             return
 
-        # /pay_ind dd-mm-yyyy — Get India purchases history for a specific day
-        m = re.match(r'^/pay_ind\s+(\d{2})-(\d{2})-(\d{4})$', text, re.IGNORECASE)
-        if m:
-            dd, mm, yyyy = m.group(1), m.group(2), m.group(3)
-            target_date = f"{yyyy}-{mm}-{dd}"  # ISO format stored in purchase_history
-            ph = j_read(PURCHASE_HISTORY_FILE)
-            if not isinstance(ph, list):
-                ph = []
-            day_records = [r for r in ph if r.get("purchase_date") == target_date]
-            # Also check payment_history for IN fundings
-            pay_hist = j_read(PAYMENT_HISTORY_FILE)
-            if not isinstance(pay_hist, list):
-                pay_hist = []
-            day_payments = [p for p in pay_hist if p.get("date", "").startswith(target_date)
-                            and p.get("country", "IN") != "BD"]
-            if not day_records and not day_payments:
-                bot.send_message(chat_id,
-                    f"{emoji('cross')} <b>No purchases found</b> for {dd}-{mm}-{yyyy} (India).",
-                    parse_mode="HTML")
-                return
-            msg = f"🇮🇳 <b>India — Purchases on {dd}-{mm}-{yyyy}</b>\n━━━━━━━━━━━━━━━━━━━\n\n"
-            if day_records:
-                msg += f"<b>PURCHASES ({len(day_records)})</b>\n\n"
-                total_rev = 0
-                for i, r in enumerate(day_records, 1):
-                    uname = r.get("username", "")
-                    un_str = f" @{uname}" if uname else ""
-                    price = float(r.get("price", 0))
-                    total_rev += price
-                    msg += (f"{i}. {r.get('name','User')}{un_str}\n"
-                            f"   {r.get('game','')} | {r.get('days','')} Day | ₹{price:.2f}\n"
-                            f"   UID: <code>{r.get('uid','')}</code>\n\n")
-                msg += f"<b>Total Revenue: ₹{total_rev:.2f}</b>\n"
-            if day_payments:
-                msg += f"\n<b>FUNDINGS ({len(day_payments)})</b>\n\n"
-                total_fund = 0
-                for i, p in enumerate(day_payments, 1):
-                    amt = float(p.get("amount", 0))
-                    total_fund += amt
-                    msg += (f"{i}. ₹{amt:.2f} | txn: {p.get('txn_id','')}\n"
-                            f"   UID: <code>{p.get('uid','')}</code>\n")
-                msg += f"\n<b>Total Funded: ₹{total_fund:.2f}</b>\n"
-            bot.send_message(chat_id, msg, parse_mode="HTML")
+        # /version — Confirm which build is running (a deploy that never restarted still shows the old one)
+        if text == "/version":
+            bot.send_message(chat_id,
+                f"{emoji('info')} <b>{BOT_NAME} v{BOT_VERSION}</b>\n"
+                f"Build: {BOT_BUILD}\n"
+                f"Pay range command: <code>/pay_ind dd-mm-yyyy dd-mm-yyyy</code>",
+                parse_mode="HTML")
             return
 
-        # /pay_bd dd-mm-yyyy — Get Bangladesh purchases history for a specific day
-        m = re.match(r'^/pay_bd\s+(\d{2})-(\d{2})-(\d{4})$', text, re.IGNORECASE)
+        # /pay_ind dd-mm-yyyy [dd-mm-yyyy] — India purchases for a day or a date range
+        m = re.match(r'^/pay_ind\s+(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2})-(\d{2})-(\d{4}))?$', text, re.IGNORECASE)
         if m:
-            dd, mm, yyyy = m.group(1), m.group(2), m.group(3)
-            target_date = f"{yyyy}-{mm}-{dd}"
-            ph = j_read(PURCHASE_HISTORY_FILE)
-            if not isinstance(ph, list):
-                ph = []
-            day_records = [r for r in ph if r.get("purchase_date") == target_date]
-            # Also check payment_history for BD fundings
-            pay_hist = j_read(PAYMENT_HISTORY_FILE)
-            if not isinstance(pay_hist, list):
-                pay_hist = []
-            day_payments = [p for p in pay_hist if p.get("date", "").startswith(target_date)
-                            and p.get("country") == "BD"]
-            if not day_records and not day_payments:
+            span = parse_pay_range(m)
+            if not span:
                 bot.send_message(chat_id,
-                    f"{emoji('cross')} <b>No purchases found</b> for {dd}-{mm}-{yyyy} (Bangladesh).",
+                    f"{emoji('cross')} <b>Invalid date.</b>\n\n"
+                    f"Use <code>/pay_ind dd-mm-yyyy</code> for one day\n"
+                    f"or <code>/pay_ind dd-mm-yyyy dd-mm-yyyy</code> for a range.",
                     parse_mode="HTML")
                 return
-            msg = f"🇧🇩 <b>Bangladesh — Purchases on {dd}-{mm}-{yyyy}</b>\n━━━━━━━━━━━━━━━━━━━\n\n"
-            if day_records:
-                msg += f"<b>PURCHASES ({len(day_records)})</b>\n\n"
-                total_rev = 0
-                for i, r in enumerate(day_records, 1):
-                    uname = r.get("username", "")
-                    un_str = f" @{uname}" if uname else ""
-                    price = float(r.get("price", 0))
-                    total_rev += price
-                    msg += (f"{i}. {r.get('name','User')}{un_str}\n"
-                            f"   {r.get('game','')} | {r.get('days','')} Day | ৳{price:.2f}\n"
-                            f"   UID: <code>{r.get('uid','')}</code>\n\n")
-                msg += f"<b>Total Revenue: ৳{total_rev:.2f}</b>\n"
-            if day_payments:
-                msg += f"\n<b>FUNDINGS ({len(day_payments)})</b>\n\n"
-                total_fund = 0
-                for i, p in enumerate(day_payments, 1):
-                    amt = float(p.get("amount", 0))
-                    total_fund += amt
-                    msg += (f"{i}. ৳{amt:.2f} | txn: {p.get('txn_id','')}\n"
-                            f"   UID: <code>{p.get('uid','')}</code>\n")
-                msg += f"\n<b>Total Funded: ৳{total_fund:.2f}</b>\n"
-            bot.send_message(chat_id, msg, parse_mode="HTML")
+            send_pay_history(chat_id, "IN", span[0], span[1])
+            return
+
+        # /pay_bd dd-mm-yyyy [dd-mm-yyyy] — Bangladesh purchases for a day or a date range
+        m = re.match(r'^/pay_bd\s+(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2})-(\d{2})-(\d{4}))?$', text, re.IGNORECASE)
+        if m:
+            span = parse_pay_range(m)
+            if not span:
+                bot.send_message(chat_id,
+                    f"{emoji('cross')} <b>Invalid date.</b>\n\n"
+                    f"Use <code>/pay_bd dd-mm-yyyy</code> for one day\n"
+                    f"or <code>/pay_bd dd-mm-yyyy dd-mm-yyyy</code> for a range.",
+                    parse_mode="HTML")
+                return
+            send_pay_history(chat_id, "BD", span[0], span[1])
             return
 
         # /add [id/@user] [amount] — Admin adds balance (country-aware)
@@ -2196,11 +2282,14 @@ def handle_message(message: types.Message):
                 f"• <code>/removewelcome</code> — Remove welcome message\n\n"
                 f"<b>Payment History</b>\n"
                 f"• <code>/pay_ind dd-mm-yyyy</code> — India purchases for a day\n"
-                f"• <code>/pay_bd dd-mm-yyyy</code> — Bangladesh purchases for a day\n\n"
+                f"• <code>/pay_ind dd-mm-yyyy dd-mm-yyyy</code> — India purchases for a date range\n"
+                f"• <code>/pay_bd dd-mm-yyyy</code> — Bangladesh purchases for a day\n"
+                f"• <code>/pay_bd dd-mm-yyyy dd-mm-yyyy</code> — Bangladesh purchases for a date range\n\n"
                 f"<b>Bot Control</b>\n"
                 f"• <code>/on</code> — Turn bot ON\n"
                 f"• <code>/off</code> — Turn bot OFF\n"
                 f"• <code>/restart</code> — Restart bot\n"
+                f"• <code>/version</code> — Show running bot version\n"
                 f"• <code>/backup</code> — Send backup.zip\n"
                 f"• <code>/newdata</code> — Replace bot data (send zip)\n"
                 f"• <code>/cancel</code> — Cancel pending action\n\n"
