@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ═══════════════════════════════════════════════════════════════════════════
-#  SHINIGAMI KEY SELLER BOT v4.6 — Automatic PayTM Payments — Python (pyTelegramBotAPI)
+#  SHINIGAMI KEY SELLER BOT v4.7 — Automatic PayTM Payments — Python (pyTelegramBotAPI)
 #  Colored buttons: Blue (primary), Green (success), Red (danger) per Telegram Bot API
 # ═══════════════════════════════════════════════════════════════════════════
 
@@ -18,7 +18,7 @@ if not BOT_TOKEN:
 bot = telebot.TeleBot(BOT_TOKEN)
 
 # Version stamp — /version reports this, so you can confirm a deploy actually landed.
-BOT_VERSION = "4.6"
+BOT_VERSION = "4.7"
 BOT_BUILD   = "2026-12-16"
 
 # Global re-entrant write lock — permits safe multi-file payment transactions.
@@ -1041,6 +1041,25 @@ def parse_pay_range(m):
     return d1.strftime("%Y-%m-%d"), d2.strftime("%Y-%m-%d")
 
 
+PAY_REPORT_MAX_ITEMS = 200   # cap per list — a month of sales never becomes a wall of text
+
+
+def _pay_purchase_line(i: int, r: dict, cur: str, with_date: bool) -> str:
+    uname = r.get("username", "")
+    un    = f" @{uname}" if uname else ""
+    pd    = str(r.get("purchase_date", ""))
+    when  = f"{pd[8:10]}-{pd[5:7]}-{pd[0:4]} | " if (with_date and len(pd) >= 10) else ""
+    return (f"{i}. {when}{r.get('name','User')}{un} | {r.get('game','')} {r.get('days','')}D | "
+            f"{cur}{float(r.get('price', 0) or 0):.2f} | <code>{r.get('uid','')}</code>")
+
+
+def _pay_funding_line(i: int, p: dict, cur: str, with_date: bool) -> str:
+    pd   = str(p.get("date", ""))
+    when = f"{pd[8:10]}-{pd[5:7]}-{pd[0:4]} | " if (with_date and len(pd) >= 10) else ""
+    return (f"{i}. {when}{cur}{float(p.get('amount', 0) or 0):.2f} | "
+            f"{p.get('txn_id','') or '—'} | <code>{p.get('uid','')}</code>")
+
+
 def send_pay_history(chat_id, country: str, start_iso: str, end_iso: str):
     """Send purchases + fundings for country ('IN' or 'BD') between two ISO dates (inclusive)."""
     is_bd     = country == "BD"
@@ -1057,6 +1076,7 @@ def send_pay_history(chat_id, country: str, start_iso: str, end_iso: str):
     if not isinstance(ph, list):
         ph = []
     day_records = [r for r in ph if start_iso <= str(r.get("purchase_date", "")) <= end_iso]
+    day_records.sort(key=lambda r: (str(r.get("purchase_date", "")), str(r.get("purchase_time", ""))))
 
     pay_hist = j_read(PAYMENT_HISTORY_FILE)
     if not isinstance(pay_hist, list):
@@ -1071,6 +1091,7 @@ def send_pay_history(chat_id, country: str, start_iso: str, end_iso: str):
                 day_payments.append(p)
         elif p.get("country", "IN") != "BD":
             day_payments.append(p)
+    day_payments.sort(key=lambda p: str(p.get("date", "")))
 
     if not day_records and not day_payments:
         bot.send_message(chat_id,
@@ -1078,78 +1099,80 @@ def send_pay_history(chat_id, country: str, start_iso: str, end_iso: str):
             parse_mode="HTML")
         return
 
-    msg = f"{flag} <b>{label} — Purchases {title_span}</b>\n━━━━━━━━━━━━━━━━━━━\n\n"
+    rev_all  = sum(float(r.get("price", 0) or 0) for r in day_records)
+    fund_all = sum(float(p.get("amount", 0) or 0) for p in day_payments)
 
-    # Day-wise summary — only useful (and only shown) for a multi-day range
+    # ── totals first: these must never be pushed off the message ──────────────
+    msg = f"{flag} <b>{label} — {title_span}</b>\n━━━━━━━━━━━━━━━━━━━\n"
+    net = rev_all - fund_all
+    net_str = f"{cur}{net:.2f}" if net >= 0 else f"-{cur}{abs(net):.2f}"
+    msg += (f"<b>Purchases:</b> {len(day_records)} | {cur}{rev_all:.2f}\n"
+            f"<b>Fundings:</b> {len(day_payments)} | {cur}{fund_all:.2f}\n"
+            f"<b>Net (revenue − funded):</b> {net_str}\n")
+
+    # ── day-wise summary (range only) ─────────────────────────────────────────
     if multi_day:
         per_day = {}
         for r in day_records:
             d = str(r.get("purchase_date", ""))
-            row = per_day.setdefault(d, {"count": 0, "rev": 0.0, "fund": 0.0, "fund_n": 0})
-            row["count"] += 1
-            row["rev"]   += float(r.get("price", 0) or 0)
+            row = per_day.setdefault(d, {"n": 0, "rev": 0.0, "fn": 0, "fund": 0.0})
+            row["n"]   += 1
+            row["rev"] += float(r.get("price", 0) or 0)
         for p in day_payments:
             d = str(p.get("date", ""))[:10]
-            row = per_day.setdefault(d, {"count": 0, "rev": 0.0, "fund": 0.0, "fund_n": 0})
-            row["fund"]   += float(p.get("amount", 0) or 0)
-            row["fund_n"] += 1
+            row = per_day.setdefault(d, {"n": 0, "rev": 0.0, "fn": 0, "fund": 0.0})
+            row["fn"]   += 1
+            row["fund"] += float(p.get("amount", 0) or 0)
         if per_day:
-            msg += "<b>DAY-WISE</b>\n"
+            msg += "\n<b>DAY-WISE</b>\n"
             for d in sorted(per_day):
                 row = per_day[d]
-                msg += f"{datetime.strptime(d, '%Y-%m-%d').strftime('%d-%m-%Y')} — {row['count']} purchase(s) | {cur}{row['rev']:.2f}"
-                if row["fund_n"]:
-                    msg += f" | funded {cur}{row['fund']:.2f}"
-                msg += "\n"
-            msg += "\n"
+                bits = []
+                if row["n"]:
+                    bits.append(f"{row['n']} buy {cur}{row['rev']:.2f}")
+                if row["fn"]:
+                    bits.append(f"{row['fn']} fund {cur}{row['fund']:.2f}")
+                try:
+                    dl = datetime.strptime(d, "%Y-%m-%d").strftime("%d-%m-%Y")
+                except ValueError:
+                    dl = d
+                msg += f"{dl} — " + " | ".join(bits) + "\n"
+
+    # ── fundings before purchases: this is the part that kept getting cut ─────
+    if day_payments:
+        shown = day_payments[:PAY_REPORT_MAX_ITEMS]
+        msg += f"\n<b>FUNDINGS ({len(day_payments)})</b>\n"
+        for i, p in enumerate(shown, 1):
+            msg += _pay_funding_line(i, p, cur, multi_day) + "\n"
+        if len(day_payments) > len(shown):
+            msg += f"<i>… showing first {len(shown)} of {len(day_payments)} — totals above cover all.</i>\n"
+        msg += f"<b>Total Funded: {cur}{fund_all:.2f}</b>\n"
 
     if day_records:
-        msg += f"<b>PURCHASES ({len(day_records)})</b>\n\n"
-        total_rev = 0
-        for i, r in enumerate(day_records, 1):
-            uname = r.get("username", "")
-            un_str = f" @{uname}" if uname else ""
-            price = float(r.get("price", 0))
-            total_rev += price
-            when = ""
-            if multi_day:
-                pd = str(r.get("purchase_date", ""))
-                when = f"{pd[8:10]}-{pd[5:7]}-{pd[0:4]} | " if len(pd) >= 10 else ""
-            msg += (f"{i}. {r.get('name','User')}{un_str}\n"
-                    f"   {when}{r.get('game','')} | {r.get('days','')} Day | {cur}{price:.2f}\n"
-                    f"   UID: <code>{r.get('uid','')}</code>\n\n")
-        msg += f"<b>Total Revenue: {cur}{total_rev:.2f}</b>\n"
-
-    if day_payments:
-        msg += f"\n<b>FUNDINGS ({len(day_payments)})</b>\n\n"
-        total_fund = 0
-        for i, p in enumerate(day_payments, 1):
-            amt = float(p.get("amount", 0))
-            total_fund += amt
-            msg += (f"{i}. {cur}{amt:.2f} | txn: {p.get('txn_id','')}\n"
-                    f"   UID: <code>{p.get('uid','')}</code>\n")
-        msg += f"\n<b>Total Funded: {cur}{total_fund:.2f}</b>\n"
-
-    if multi_day:
-        rev_all  = sum(float(r.get("price", 0) or 0) for r in day_records)
-        fund_all = sum(float(p.get("amount", 0) or 0) for p in day_payments)
-        msg += (f"\n━━━━━━━━━━━━━━━━━━━\n"
-                f"<b>RANGE TOTAL</b>\n"
-                f"Purchases: {len(day_records)} | Revenue: {cur}{rev_all:.2f}\n"
-                f"Fundings: {len(day_payments)} | Funded: {cur}{fund_all:.2f}\n")
+        shown = day_records[:PAY_REPORT_MAX_ITEMS]
+        msg += f"\n<b>PURCHASES ({len(day_records)})</b>\n"
+        for i, r in enumerate(shown, 1):
+            msg += _pay_purchase_line(i, r, cur, multi_day) + "\n"
+        if len(day_records) > len(shown):
+            msg += f"<i>… showing first {len(shown)} of {len(day_records)} — totals above cover all.</i>\n"
+        msg += f"<b>Total Revenue: {cur}{rev_all:.2f}</b>\n"
 
     send_long_message(chat_id, msg)
 
 
-def send_long_message(chat_id, msg: str, limit: int = 3500):
-    """Send an HTML message, splitting on blank lines when it exceeds Telegram's 4096 limit."""
+def send_long_message(chat_id, msg: str, limit: int = 3900):
+    """Send an HTML message, splitting on line breaks so no tag or entry is ever cut.
+
+    Telegram rejects a single message over 4096 characters, which used to chop the
+    report off in the middle — that is why the FUNDINGS list never appeared.
+    """
     while len(msg) > limit:
-        cut = msg.rfind("\n\n", 0, limit)
+        cut = msg.rfind("\n", 0, limit)
         if cut <= 0:
             cut = limit
         bot.send_message(chat_id, msg[:cut], parse_mode="HTML")
-        msg = msg[cut:].lstrip("\n")
-    if msg:
+        msg = msg[cut + 1:]
+    if msg.strip():
         bot.send_message(chat_id, msg, parse_mode="HTML")
 
 

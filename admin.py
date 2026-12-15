@@ -404,6 +404,10 @@ input:checked+.slider:before{transform:translateX(22px);background:var(--g)}
 @media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:580px){.g4,.g3,.g2{grid-template-columns:1fr}}
 .lg-grid{display:grid;grid-template-columns:280px 1fr;gap:20px}
+/* grid children must be allowed to shrink, otherwise wide inputs/selects push
+   the card past the phone screen and its buttons get clipped */
+.lg-grid>*,.g2>*,.g3>*,.g4>*{min-width:0}
+.field,select.field,input.field{max-width:100%}
 @media(max-width:900px){.lg-grid{grid-template-columns:1fr}}
 .flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
 .flex-wrap{flex-wrap:wrap}.gap-2{gap:8px}.gap-3{gap:12px}

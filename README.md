@@ -1,13 +1,13 @@
-# ev loader bot - free Render deploy
+# Aim AI engine bot - free Render deploy
 
-Your developer's Telegram shop bot, rebranded to **ev loader**, with every secret
+Your developer's Telegram shop bot, rebranded to **Aim AI engine**, with every secret
 moved out of the files and into Render environment variables.
 
 ## What changed vs. the original zip
 
 | File | Change |
 |---|---|
-| `config.py` | `BOT_TOKEN`, `ADMIN_ID`, `ADMIN_IDS`, `ADMIN_PIN`, `PANEL_PIN`, `API_MID`, `UPI_ID`, `QR_API_URL`, `VERIFY_API_URL`, `BOT_NAME`, `ADMIN_USERNAME`, `PANEL_LOGO_URL` all read from environment variables. `BOT_NAME` defaults to `ev loader`. `ADMIN_PORT` follows Render's `PORT`. |
+| `config.py` | `BOT_TOKEN`, `ADMIN_ID`, `ADMIN_IDS`, `ADMIN_PIN`, `PANEL_PIN`, `API_MID`, `UPI_ID`, `QR_API_URL`, `VERIFY_API_URL`, `BOT_NAME`, `ADMIN_USERNAME`, `PANEL_LOGO_URL` all read from environment variables. `BOT_NAME` defaults to `Aim AI engine`. `ADMIN_PORT` follows Render's `PORT`. |
 | `bot.py` | Stops with a clear message if `BOT_TOKEN` is missing. |
 | `admin.py` | Flask session secret is random instead of the hardcoded string. |
 | `Dockerfile` | Health check uses `$PORT` instead of a fixed 3000. |
